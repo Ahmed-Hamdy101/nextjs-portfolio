@@ -73,12 +73,13 @@ export default function ServicesPage() {
             <section id="services" data-section className="section">
                 <div className="wrap grid gap-10">
                     <header className="grid gap-4">
+                        <p className="eyebrow w-max">Stop 04 · Services</p>
                         <h1 className="h1">Services</h1>
                         <p className="lede">End-to-end software engineering, from architecture to deployment.</p>
                     </header>
                     <div className="grid">
                         {SERVICES.map((service) => (
-                            <article key={service.title} className="grid gap-3 border-t rule py-6 last:border-b lg:grid-cols-12 lg:gap-10">
+                            <article key={service.title} className="grid gap-3 border-t rule py-6 transition-colors last:border-b hover:border-signal/60 lg:grid-cols-12 lg:gap-10">
                                 <h2 className="h3 lg:col-span-4">{service.title}</h2>
                                 <p className="muted lg:col-span-5">{service.description}</p>
                                 <p className="meta lg:col-span-3">{service.stack.join(", ")}</p>
@@ -93,7 +94,10 @@ export default function ServicesPage() {
                     <h2 className="h2">How I work</h2>
                     <ol className="grid gap-8 md:grid-cols-4">
                         {PROCESS.map((phase, i) => (
-                            <li key={phase.title} className="grid content-start gap-2 border-t-2 border-accent pt-4">
+                            <li
+                                key={phase.title}
+                                className="relative grid content-start gap-2 border-t border-white/20 pt-6 before:absolute before:-top-[5px] before:left-0 before:size-2.5 before:rounded-full before:bg-signal before:shadow-[0_0_0_4px_var(--signal-wash)]"
+                            >
                                 <p className="meta">Step {i + 1}</p>
                                 <h3 className="h3">{phase.title}</h3>
                                 <p className="muted">{phase.desc}</p>
