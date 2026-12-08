@@ -52,6 +52,7 @@ export default function ContactPage() {
 
             <div className="wrap grid gap-12 pb-24 pt-16">
                 <header className="grid gap-4">
+                    <p className="eyebrow w-max">Terminus · Contact</p>
                     <h1 className="h1">Get in touch</h1>
                     <p className="lede">Have a project in mind? Tell me about it and I&apos;ll reply within 24 hours.</p>
                 </header>
