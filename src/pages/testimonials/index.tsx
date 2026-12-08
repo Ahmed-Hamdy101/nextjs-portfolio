@@ -45,6 +45,7 @@ export default function OutcomesPage() {
             <SectionDots sections={SECTIONS} />
 
             <header id="overview" data-section className="wrap grid gap-4 pb-8 pt-16">
+                <p className="eyebrow w-max">Stop 06 · Outcomes</p>
                 <h1 className="h1">Outcomes</h1>
                 <p className="lede">What changed after the work shipped.</p>
             </header>
