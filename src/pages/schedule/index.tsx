@@ -12,6 +12,7 @@ export default function SchedulePage() {
 
             <div className="wrap grid max-w-2xl gap-10 pb-24 pt-16">
                 <header className="grid gap-4">
+                    <p className="eyebrow w-max">Terminus · Schedule</p>
                     <h1 className="h1">Schedule a call</h1>
                     <p className="lede">
                         Pick a date and time. A Google Calendar invite with a Meet link lands in your inbox right away.
