@@ -65,6 +65,7 @@ export default function SkillsPage() {
             <SectionDots sections={SECTIONS} />
 
             <header className="wrap grid gap-4 pb-6 pt-16">
+                <p className="eyebrow w-max">Stop 03 · Skills</p>
                 <h1 className="h1">Skills</h1>
                 <p className="lede">The stack behind the production platforms listed on this site.</p>
             </header>
@@ -81,9 +82,9 @@ export default function SkillsPage() {
                             <h2 className="h2">{category.title}</h2>
                             <p className="muted">{category.summary}</p>
                         </div>
-                        <ul className="grid content-start sm:grid-cols-2 lg:col-span-8 xl:grid-cols-3">
+                        <ul className="flex flex-wrap content-start gap-2 lg:col-span-8">
                             {category.skills.map((skill) => (
-                                <li key={skill} className="border-t rule py-3 text-lg font-medium">{skill}</li>
+                                <li key={skill} className="tag px-4 py-1.5 text-base font-medium text-ink">{skill}</li>
                             ))}
                         </ul>
                     </div>
