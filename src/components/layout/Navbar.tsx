@@ -1,37 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
 import { FaGithub, FaLinkedinIn, FaWhatsapp } from "react-icons/fa";
-import { HiMiniArrowUpRight, HiMiniBars3, HiMiniChevronDown, HiMiniXMark } from "react-icons/hi2";
+import { HiMiniArrowUpRight, HiMiniBars3, HiMiniXMark } from "react-icons/hi2";
 import Logo from "@/components/layout/Logo";
-import { projects } from "@/data/projects";
-
-const WORK_MENU = [
-    {
-        href: "/projects",
-        title: "Projects",
-        body: `${projects.length} systems shipped to production or in active development.`,
-    },
-    {
-        href: "/work",
-        title: "Work history",
-        body: "Production work since 2021: booking platforms, corporate sites and ERP tooling.",
-    },
-    {
-        href: "/skills",
-        title: "Skills",
-        body: "Frontend, backend, data and cloud tooling I ship with every day.",
-    },
-];
-
-const LINKS = [
-    { href: "/about", label: "About" },
-    { href: "/services", label: "Services" },
-    { href: "/testimonials", label: "Outcomes" },
-    { href: "/contact", label: "Contact" },
-];
+import { PRIMARY_LINKS, WORK_LINKS, isActivePath } from "@/config/navigation";
 
 const SOCIALS = [
     { label: "GitHub", href: "https://github.com/Ahmed-Hamdy101", Icon: FaGithub },
@@ -39,28 +14,25 @@ const SOCIALS = [
     { label: "WhatsApp", href: "https://wa.me/201141640812", Icon: FaWhatsapp },
 ];
 
-const WORK_PATHS = ["/projects", "/work", "/skills"];
+/** Stations on the route line shown in the desktop bar. Contact is the call-to-action button instead. */
+const STOPS = [...WORK_LINKS, ...PRIMARY_LINKS.filter((link) => link.href !== "/contact")].map((link) => ({
+    href: link.href,
+    label: link.href === "/work" ? "Work" : link.label,
+}));
+
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-/** Hero state before any scrolling: the bar floats on the scene with no chrome. */
-const TRANSPARENT = {
-    backgroundColor: "rgba(8,10,14,0)",
-    borderColor: "rgba(255,255,255,0)",
-    borderRadius: "0px",
-    boxShadow: "0 0 0 0 rgba(0,0,0,0)",
+const FLAT = {
+    backgroundColor: "rgba(5,8,12,0)",
+    borderColor: "rgba(143,232,255,0)",
     backdropFilter: "blur(0px)",
 };
 
-/** Previous design once the page moves: rounded, dark and blurred. */
-const ROUNDED = {
-    backgroundColor: "rgba(8,10,14,0.86)",
-    borderColor: "rgba(255,255,255,0.15)",
-    borderRadius: "999px",
-    boxShadow: "0 10px 40px -10px rgba(0,0,0,0.55)",
-    backdropFilter: "blur(18px)",
+const GLASS = {
+    backgroundColor: "rgba(5,8,12,0.72)",
+    borderColor: "rgba(143,232,255,0.18)",
+    backdropFilter: "blur(14px)",
 };
-
-const isActive = (pathname: string, href: string) => pathname === href || pathname.startsWith(href + "/");
 
 /** Full-screen mobile menu, rendered in a portal so it is not trapped by the header's transforms. */
 function MobileMenu({ open, onClose, pathname }: { open: boolean; onClose: () => void; pathname: string }) {
@@ -112,7 +84,7 @@ function MobileMenu({ open, onClose, pathname }: { open: boolean; onClose: () =>
                             type="button"
                             onClick={onClose}
                             aria-label="Close menu"
-                            className="grid size-11 place-items-center rounded-full border border-line transition-colors hover:border-accent hover:text-accent"
+                            className="grid size-11 place-items-center rounded-full border border-line transition-colors hover:border-signal hover:text-signal"
                         >
                             <HiMiniXMark className="text-2xl" />
                         </button>
@@ -120,18 +92,18 @@ function MobileMenu({ open, onClose, pathname }: { open: boolean; onClose: () =>
 
                     <nav aria-label="Mobile navigation" className="grid content-center gap-8 px-5 py-6">
                         <div className="grid gap-3">
-                            <motion.p {...item()} className="meta">Work</motion.p>
+                            <motion.p {...item()} className="eyebrow">Work</motion.p>
                             <ul className="grid gap-1">
-                                {WORK_MENU.map(({ href, title, body }) => (
+                                {WORK_LINKS.map(({ href, label, description }) => (
                                     <motion.li key={href} {...item()}>
                                         <Link
                                             href={href}
                                             onClick={onClose}
-                                            aria-current={isActive(pathname, href) ? "page" : undefined}
-                                            className={`grid gap-0.5 py-1.5 ${isActive(pathname, href) ? "text-accent" : "text-ink"}`}
+                                            aria-current={isActivePath(pathname, href) ? "page" : undefined}
+                                            className={`grid gap-0.5 py-1.5 ${isActivePath(pathname, href) ? "text-signal" : "text-ink"}`}
                                         >
-                                            <span className="text-[clamp(2rem,9vw,2.75rem)] font-bold leading-none tracking-[-0.04em]">{title}</span>
-                                            <span className="text-sm font-normal tracking-normal text-mute">{body}</span>
+                                            <span className="text-[clamp(2rem,9vw,2.75rem)] font-bold leading-none tracking-[-0.04em]">{label}</span>
+                                            {description && <span className="text-sm font-normal tracking-normal text-mute">{description}</span>}
                                         </Link>
                                     </motion.li>
                                 ))}
@@ -139,14 +111,14 @@ function MobileMenu({ open, onClose, pathname }: { open: boolean; onClose: () =>
                         </div>
 
                         <ul className="grid gap-1 border-t border-line pt-6">
-                            {LINKS.map(({ href, label }) => (
+                            {PRIMARY_LINKS.map(({ href, label }) => (
                                 <motion.li key={href} {...item()}>
                                     <Link
                                         href={href}
                                         onClick={onClose}
-                                        aria-current={isActive(pathname, href) ? "page" : undefined}
+                                        aria-current={isActivePath(pathname, href) ? "page" : undefined}
                                         className={`block py-1.5 text-[clamp(2rem,9vw,2.75rem)] font-bold leading-none tracking-[-0.04em] ${
-                                            isActive(pathname, href) ? "text-accent" : "text-ink"
+                                            isActivePath(pathname, href) ? "text-signal" : "text-ink"
                                         }`}
                                     >
                                         {label}
@@ -157,7 +129,7 @@ function MobileMenu({ open, onClose, pathname }: { open: boolean; onClose: () =>
                     </nav>
 
                     <motion.div {...item()} className="grid gap-4 border-t border-line px-5 pb-8 pt-5">
-                        <Link href="/schedule" onClick={onClose} className="btn btn-primary min-h-12 rounded-full">
+                        <Link href="/schedule" onClick={onClose} className="btn btn-primary min-h-12">
                             Book a 30-minute call
                         </Link>
                         <ul className="grid grid-flow-col justify-start gap-2" aria-label="Profiles">
@@ -168,7 +140,7 @@ function MobileMenu({ open, onClose, pathname }: { open: boolean; onClose: () =>
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         aria-label={label}
-                                        className="grid size-11 place-items-center rounded-full border border-line text-mute transition-colors hover:border-accent hover:text-accent"
+                                        className="grid size-11 place-items-center rounded-full border border-line text-mute transition-colors hover:border-signal hover:text-signal"
                                     >
                                         <Icon />
                                     </a>
@@ -187,9 +159,7 @@ export default function Navbar() {
     const router = useRouter();
     const pathname = router?.pathname || "";
     const [menuOpen, setMenuOpen] = useState(false);
-    const [mega, setMega] = useState(false);
     const [scrolled, setScrolled] = useState(false);
-    const holder = useRef<HTMLDivElement>(null);
 
     const { scrollY } = useScroll();
 
@@ -199,44 +169,10 @@ export default function Navbar() {
     });
 
     useEffect(() => {
-        const close = () => {
-            setMenuOpen(false);
-            setMega(false);
-        };
+        const close = () => setMenuOpen(false);
         router.events.on("routeChangeStart", close);
         return () => router.events.off("routeChangeStart", close);
     }, [router.events]);
-
-    useEffect(() => {
-        if (!mega) return;
-        const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMega(false);
-        const onDown = (e: MouseEvent) => {
-            if (holder.current && !holder.current.contains(e.target as Node)) setMega(false);
-        };
-        document.addEventListener("keydown", onKey);
-        document.addEventListener("mousedown", onDown);
-        return () => {
-            document.removeEventListener("keydown", onKey);
-            document.removeEventListener("mousedown", onDown);
-        };
-    }, [mega]);
-
-    const workActive = WORK_PATHS.some((p) => isActive(pathname, p));
-    const desktopLinks = LINKS.filter((l) => l.href !== "/contact");
-
-    const itemClass = (on: boolean) =>
-        `relative isolate flex items-center gap-1.5 rounded-full px-4 py-2 text-[0.9375rem] font-medium transition-colors ${
-            on ? "text-white" : "text-white/70 hover:text-white"
-        }`;
-
-    const activePill = (on: boolean) =>
-        on && (
-            <motion.span
-                layoutId="nav-active"
-                className="absolute inset-0 -z-10 rounded-full bg-white/15 ring-1 ring-inset ring-white/20"
-                transition={{ duration: 0.35, ease: EASE }}
-            />
-        );
 
     return (
         <>
@@ -248,73 +184,22 @@ export default function Navbar() {
             >
                 <motion.div
                     initial={false}
-                    animate={scrolled ? ROUNDED : TRANSPARENT}
+                    animate={scrolled ? GLASS : FLAT}
                     transition={{ duration: 0.45, ease: EASE }}
-                    className="pointer-events-auto mx-auto flex h-14 max-w-[72rem] items-center justify-between gap-3 border py-2 pl-4 pr-2"
+                    className="pointer-events-auto mx-auto flex h-14 max-w-[72rem] items-center justify-between gap-4 rounded-full border py-2 pl-4 pr-2"
                 >
                     <Logo />
 
-                    <nav aria-label="Main navigation" className="hidden items-center gap-0.5 rounded-full bg-white/[0.06] p-1 lg:flex">
-                        <div ref={holder} className="relative" onMouseEnter={() => setMega(true)} onMouseLeave={() => setMega(false)}>
-                            <button
-                                type="button"
-                                className={itemClass(workActive || mega)}
-                                aria-expanded={mega}
-                                aria-haspopup="true"
-                                aria-controls="work-menu"
-                                aria-current={workActive ? "page" : undefined}
-                                onClick={() => setMega((v) => !v)}
-                                onFocus={() => setMega(true)}
-                            >
-                                {activePill(workActive)}
-                                Work
-                                <HiMiniChevronDown aria-hidden="true" className={`transition-transform duration-300 ${mega ? "rotate-180" : ""}`} />
-                            </button>
-
-                            <AnimatePresence>
-                                {mega && (
-                                    <motion.div
-                                        id="work-menu"
-                                        initial={{ opacity: 0, y: -10, scale: 0.97 }}
-                                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                                        exit={{ opacity: 0, y: -10, scale: 0.97 }}
-                                        transition={{ duration: 0.22, ease: EASE }}
-                                        style={{ transformOrigin: "top left" }}
-                                        className="absolute left-0 top-full w-[34rem] pt-4"
-                                    >
-                                        <ul className="grid gap-1 rounded-3xl border border-white/15 bg-black/75 p-2 shadow-2xl backdrop-blur-2xl">
-                                            {WORK_MENU.map(({ href, title, body }, i) => (
-                                                <motion.li
-                                                    key={href}
-                                                    initial={{ opacity: 0, x: -10 }}
-                                                    animate={{ opacity: 1, x: 0 }}
-                                                    transition={{ delay: 0.05 + i * 0.05, duration: 0.3, ease: EASE }}
-                                                >
-                                                    <Link
-                                                        href={href}
-                                                        className="grid gap-0.5 rounded-2xl px-4 py-3 transition-colors hover:bg-white/10"
-                                                        onClick={() => setMega(false)}
-                                                    >
-                                                        <span className="font-semibold text-white">{title}</span>
-                                                        <span className="text-sm text-white/65">{body}</span>
-                                                    </Link>
-                                                </motion.li>
-                                            ))}
-                                        </ul>
-                                    </motion.div>
-                                )}
-                            </AnimatePresence>
-                        </div>
-
-                        {desktopLinks.map(({ href, label }) => {
-                            const active = isActive(pathname, href);
-                            return (
-                                <Link key={href} href={href} aria-current={active ? "page" : undefined} className={itemClass(active)}>
-                                    {activePill(active)}
-                                    {label}
-                                </Link>
-                            );
-                        })}
+                    <nav aria-label="Main navigation" className="hidden lg:block">
+                        <ol className="route">
+                            {STOPS.map(({ href, label }) => (
+                                <li key={href}>
+                                    <Link href={href} className="stop" aria-current={isActivePath(pathname, href) ? "page" : undefined}>
+                                        {label}
+                                    </Link>
+                                </li>
+                            ))}
+                        </ol>
                     </nav>
 
                     <div className="flex items-center gap-2">
@@ -327,7 +212,7 @@ export default function Navbar() {
                         </Link>
                         <button
                             type="button"
-                            className="grid size-10 place-items-center rounded-full border border-white/20 text-white transition-colors hover:border-accent hover:text-accent lg:hidden"
+                            className="grid size-10 place-items-center rounded-full border border-white/20 text-white transition-colors hover:border-signal hover:text-signal lg:hidden"
                             aria-expanded={menuOpen}
                             aria-controls="mobile-menu"
                             aria-label="Open menu"

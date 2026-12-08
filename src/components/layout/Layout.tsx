@@ -2,7 +2,6 @@ import React, { ReactNode } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { HiMiniArrowUp } from "react-icons/hi2";
-import Dock from "@/components/layout/Dock";
 import Navbar from "@/components/layout/Navbar";
 import SoundToggle from "@/components/layout/SoundToggle";
 import TrainTransition from "@/components/visuals/TrainTransition";
@@ -37,7 +36,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => (
             {children}
         </main>
 
-        <footer className="band-ink relative z-10 pb-28 md:pb-32">
+        <footer className="band-ink relative z-10 pb-12">
             <div className="wrap grid gap-14 py-16">
                 <div className="grid gap-6">
                     <p className="meta uppercase tracking-[0.3em] text-accent">Contact</p>
@@ -101,7 +100,6 @@ const Layout: React.FC<LayoutProps> = ({ children }) => (
             </div>
         </footer>
 
-        <Dock />
     </div>
 );
 
