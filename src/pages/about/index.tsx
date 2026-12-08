@@ -74,6 +74,7 @@ export default function AboutPage() {
             <section id="intro" data-section className="section">
                 <div className="wrap grid gap-12 lg:grid-cols-12 lg:items-center">
                     <div className="grid gap-7 lg:col-span-7">
+                        <p className="eyebrow w-max">Stop 05 · About</p>
                         <h1 className="h1">Full stack engineer in Giza, Egypt.</h1>
                         <div className="grid gap-4 lede">
                             <p>
@@ -102,7 +103,7 @@ export default function AboutPage() {
                     </div>
 
                     <div className="lg:col-span-5">
-                        <div className="relative mx-auto aspect-4/5 w-full max-w-sm overflow-hidden rounded-lg border border-line">
+                        <div className="relative mx-auto aspect-4/5 w-full max-w-sm overflow-hidden rounded-[2rem] border border-white/15">
                             <Avatar />
                         </div>
                     </div>
