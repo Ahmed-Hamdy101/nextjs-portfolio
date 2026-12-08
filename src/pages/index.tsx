@@ -1,12 +1,11 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { HiMiniArrowDownTray, HiMiniArrowRight, HiMiniChevronLeft, HiMiniChevronRight, HiMiniPlay } from "react-icons/hi2";
+import { HiMiniArrowDown, HiMiniArrowDownTray, HiMiniArrowRight, HiMiniPlay } from "react-icons/hi2";
 import { projects } from "@/data/projects";
 import { getLanguage, getStage } from "@/lib/project-meta";
 import type { ParallaxItem } from "@/components/sections/home/HeroParallax";
-import HeroCarousel from "@/components/sections/home/HeroCarousel";
-import ProjectTrain from "@/components/sections/home/ProjectTrain";
+import ProjectStage from "@/components/sections/home/ProjectStage";
 import StickyLayers, { Layer } from "@/components/sections/home/StickyLayers";
 import TrainReveal from "@/components/sections/home/TrainReveal";
 import TextReveal from "@/components/ui/TextReveal";
@@ -68,7 +67,6 @@ const toItem = (p: (typeof projects)[number]): ParallaxItem => ({
 });
 
 const workItems = withImage.slice(0, 9).map((p) => ({ ...toItem(p), note: `${p.category} · ${getLanguage(p)} · ${getStage(p)}` }));
-const heroCards = withImage.slice(0, 5).map((p) => ({ ...toItem(p), label: String(p.category) }));
 
 const structuredData = {
     "@context": "https://schema.org",
@@ -114,53 +112,53 @@ export default function HomePage() {
             <SectionDots sections={SECTIONS} />
 
             {/* Overview: full-bleed 3D station, train arrives and departs */}
-            <section id="overview" data-section data-free className="relative min-h-[calc(100svh-var(--header-h))]">
+            <section id="overview" data-section data-free className="relative grid min-h-[calc(100svh-var(--header-h))] content-end pb-14 md:pb-20">
                 <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 z-[1] bg-[linear-gradient(180deg,transparent_0%,transparent_50%,rgba(5,7,11,0.42)_100%)]"
+                    className="pointer-events-none absolute inset-0 z-[1] bg-[linear-gradient(180deg,transparent_0%,transparent_42%,rgba(4,6,10,0.82)_100%)]"
                 />
 
-                <div className="wrap relative z-10 grid justify-items-center gap-4 pt-10 text-center md:pt-16">
-                    <h1 className="max-w-4xl text-[clamp(2rem,5.2vw,4.5rem)] font-extrabold uppercase leading-[1.02] tracking-[-0.01em] text-white [text-shadow:0_2px_24px_rgba(0,0,0,0.5)]">
-                        I shape and ship reliable products.
-                        <span className="mt-2 block text-[0.6em] tracking-[0.06em]">From system design to production.</span>
-                    </h1>
-                </div>
+                <div className="wrap relative z-10 grid gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-end">
+                    <div className="grid gap-4">
+                        <p className="eyebrow">Platform 1 · Now arriving</p>
+                        <h1 className="text-[clamp(2.25rem,4.8vw,4.25rem)] font-bold leading-none tracking-[-0.035em] text-white [text-shadow:0_2px_30px_rgba(0,0,0,0.6)]">
+                            I shape and ship reliable products.
+                            <span className="mt-3 block text-[0.4em] font-semibold tracking-[0.02em] text-white/80">From system design to production.</span>
+                        </h1>
+                    </div>
 
-                <div className="absolute bottom-28 left-0 z-10 grid max-w-md gap-4 px-6 md:left-8 md:px-0">
-                    <p className="text-[0.9375rem] leading-snug text-white/90 [text-shadow:0_1px_14px_rgba(0,0,0,0.6)]">
-                        I&apos;m Ahmed Hamdy in Giza, Egypt. I ship production web platforms in TypeScript, Node.js, Next.js and PostgreSQL, and
-                        I&apos;m open to full-time remote roles.
-                    </p>
-                    <div className="grid gap-2 sm:grid-flow-col sm:justify-start">
-                        <Link href="/projects" className="btn btn-primary">See case studies</Link>
-                        <button
-                            type="button"
-                            className="btn btn-quiet bg-black/55"
-                            onClick={() => window.dispatchEvent(new CustomEvent("cinema", { detail: true }))}
-                        >
-                            <HiMiniPlay aria-hidden="true" />
-                            Watch the reel
-                        </button>
-                        <button type="button" className="btn btn-quiet bg-black/55" onClick={() => setIsResumeOpen(true)}>
-                            <HiMiniArrowDownTray aria-hidden="true" />
-                            View CV
-                        </button>
+                    <div className="grid gap-5">
+                        <p className="max-w-md text-[0.9375rem] leading-relaxed text-white/85 [text-shadow:0_1px_14px_rgba(0,0,0,0.7)]">
+                            I&apos;m Ahmed Hamdy in Giza, Egypt. I ship production web platforms in TypeScript, Node.js, Next.js and PostgreSQL, and
+                            I&apos;m open to full-time remote roles.
+                        </p>
+                        <div className="flex flex-wrap gap-3">
+                            <Link href="/projects" className="btn btn-primary">See case studies</Link>
+                            <button
+                                type="button"
+                                className="btn btn-quiet"
+                                onClick={() => window.dispatchEvent(new CustomEvent("cinema", { detail: true }))}
+                            >
+                                <HiMiniPlay aria-hidden="true" />
+                                Watch the reel
+                            </button>
+                            <button type="button" className="btn btn-quiet" onClick={() => setIsResumeOpen(true)}>
+                                <HiMiniArrowDownTray aria-hidden="true" />
+                                View CV
+                            </button>
+                        </div>
                     </div>
                 </div>
 
                 <a
-                    href="#work"
-                    className="absolute inset-x-0 bottom-28 z-10 mx-auto hidden w-max items-center gap-3 text-[0.75rem] font-semibold uppercase tracking-[0.2em] text-white md:flex [text-shadow:0_1px_10px_rgba(0,0,0,0.6)]"
+                    href="#intro"
+                    className="absolute bottom-6 right-6 z-10 hidden items-center gap-3 text-[0.6875rem] font-semibold uppercase tracking-[0.3em] text-white/75 transition-colors hover:text-signal md:flex"
                 >
-                    <HiMiniChevronLeft aria-hidden="true" className="text-[#8fe8ff]" />
-                    Scroll for projects
-                    <HiMiniChevronRight aria-hidden="true" className="text-[#8fe8ff]" />
+                    Scroll to depart
+                    <span aria-hidden="true" className="grid size-9 place-items-center rounded-full border border-white/30">
+                        <HiMiniArrowDown />
+                    </span>
                 </a>
-
-                <div className="absolute bottom-28 right-28 z-10 hidden lg:block">
-                    <HeroCarousel items={heroCards} />
-                </div>
             </section>
 
             {/* Introduction: scroll-driven statement + stack ticker */}
@@ -181,8 +179,8 @@ export default function HomePage() {
                 </div>
             </section>
 
-            {/* Selected work: projects as carriages that roll past as you scroll */}
-            <ProjectTrain projects={workItems} />
+            {/* Selected work: project cards on a 3D arc that the scroll moves through */}
+            <ProjectStage projects={workItems} />
 
             {/* How I build: sticky scroll reveal */}
             <section id="stack" data-section data-free className="border-t border-line">
