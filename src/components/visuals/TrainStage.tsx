@@ -57,6 +57,13 @@ const HOTSPOTS: { fromNose: number; y: number; label: string }[] = [
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
+const logged = new Set<string>();
+function mark(label: string) {
+    if (logged.has(label)) return;
+    logged.add(label);
+    console.info(`[TrainStage] ${label} at ${performance.now().toFixed(0)} ms`);
+}
+
 if (typeof window !== "undefined") useLoader.preload(GLTFLoader, MODEL_URL, setupLoader);
 
 /** Minimum ms between renders; raised by the quality governor as a last resort. */
@@ -369,6 +376,8 @@ function RealTrain({ shadows, train }: { shadows: boolean; train: MutableRefObje
     const interior = useRef<THREE.PointLight>(null);
 
     const rig = useMemo(() => {
+        const t0 = performance.now();
+        mark("train model downloaded");
         let scene = gltf.scene.clone(true);
         pruneScenery(scene);
         let meshes = 0;
@@ -403,6 +412,7 @@ function RealTrain({ shadows, train }: { shadows: boolean; train: MutableRefObje
         inner.scale.setScalar(k);
         inner.rotation.y = (alongZ ? 0 : -Math.PI / 2) + (NOSE_FACES_CAMERA ? 0 : Math.PI);
         train.current.half = ((alongZ ? size.z : size.x) * k) / 2;
+        console.info(`[TrainStage] train rig built in ${(performance.now() - t0).toFixed(0)} ms`);
         return { inner, slide };
     }, [gltf, shadows, train]);
 
@@ -919,8 +929,14 @@ export default function TrainStage() {
     if (!ready) return null;
 
     const shadows = false;
-    const onStationReady = () => setStationReady(true);
-    const onTrainReady = () => setTrainReady(true);
+    const onStationReady = () => {
+        mark("station ready");
+        setStationReady(true);
+    };
+    const onTrainReady = () => {
+        mark("train ready");
+        setTrainReady(true);
+    };
     const shown = timedOut || trainReady;
     const moved = (child: ReactNode) => (
         <Mover train={train} routeRef={routeRef} cinemaRef={cinemaRef} departRef={departRef}>
