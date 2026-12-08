@@ -64,6 +64,7 @@ export default function WorkPage() {
             <SectionDots sections={SECTIONS} />
 
             <header id="journey" data-section className="wrap grid gap-4 pb-8 pt-16">
+                <p className="eyebrow w-max">Stop 02 · Work</p>
                 <h1 className="h1">Work history</h1>
                 <p className="lede">Production web platforms since 2021, from booking systems to corporate sites and ERP tooling.</p>
             </header>
