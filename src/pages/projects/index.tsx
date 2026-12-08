@@ -14,6 +14,8 @@ import { projects, filters, statusConfig, getProjectGroups, matchesFilter } from
 import type { FilterType, Project } from "@/types/project";
 import { getLanguage, getStage, formatUpdated } from "@/lib/project-meta";
 
+const isPlainAscii = (value: string) => /^[ -~]*$/.test(value);
+
 // ─── Lightbox ──────────────────────────────────────────────────────────────
 export interface LightboxProps {
     images: string[];
@@ -65,7 +67,7 @@ export const Lightbox = ({ images, title, startIndex, onClose }: LightboxProps) 
                         height={900}
                         className="max-h-[72vh] w-auto rounded-md object-contain"
                         priority
-                        unoptimized
+                        unoptimized={!isPlainAscii(images[current])}
                     />
                 </div>
                 {images.length > 1 ? (
@@ -86,7 +88,7 @@ export const Lightbox = ({ images, title, startIndex, onClose }: LightboxProps) 
                             onClick={() => setCurrent(i)}
                             className={`relative h-10 w-16 overflow-hidden rounded border-2 ${i === current ? "border-accent" : "border-transparent opacity-50 hover:opacity-90"}`}
                         >
-                            <Image src={img} alt="" fill className="object-cover" unoptimized />
+                            <Image src={img} alt="" fill sizes="64px" className="object-cover" unoptimized={!isPlainAscii(img)} />
                         </button>
                     ))}
                 </div>
@@ -120,7 +122,7 @@ const ProjectCard = ({ project, onOpenLightbox, featured = false }: CardProps) =
                     fill
                     className="object-cover object-top"
                     sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
-                    unoptimized
+                    unoptimized={!isPlainAscii(project.previewImage)}
                 />
             ) : project.cover ? (
                 <Image
@@ -241,6 +243,7 @@ const ProjectsPage = () => {
 
             <div className="wrap grid gap-10 pb-24 pt-16">
                 <header className="grid gap-4">
+                    <p className="eyebrow w-max">Stop 01 · Projects</p>
                     <h1 className="h1">Projects</h1>
                     <p className="lede">
                         {projects.length} systems across platform engineering, AI, business software and client work.
@@ -258,10 +261,10 @@ const ProjectsPage = () => {
                                 type="button"
                                 aria-pressed={selected}
                                 onClick={() => setActiveFilter(filter)}
-                                className={`min-h-10 rounded-md border px-4 text-sm font-medium transition-colors ${
+                                className={`min-h-10 rounded-full border px-4 text-sm font-medium transition-colors ${
                                     selected
-                                        ? "border-accent bg-accent-wash text-accent-deep"
-                                        : "border-line text-mute hover:border-accent hover:text-accent"
+                                        ? "border-signal bg-[var(--signal-wash)] text-signal"
+                                        : "border-white/15 text-mute hover:border-signal hover:text-signal"
                                 }`}
                             >
                                 {statusConfig[filter].label} ({count})
