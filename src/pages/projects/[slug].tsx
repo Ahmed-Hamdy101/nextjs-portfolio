@@ -13,6 +13,8 @@ import { projects } from "@/data/projects";
 import type { Project } from "@/types/project";
 import { getLanguage, getStage } from "@/lib/project-meta";
 
+const isPlainAscii = (value: string) => /^[ -~]*$/.test(value);
+
 interface Props {
     slug: string;
 }
@@ -107,6 +109,7 @@ export default function ProjectDetailPage({ slug }: Props) {
                     </Link>
 
                     <header className="grid gap-5">
+                        <p className="eyebrow w-max">Case study</p>
                         <h1 className="h1 max-w-4xl">{project.title}</h1>
                         <p className="lede">{project.description}</p>
                         <p className="meta">{getStage(project)} · {getLanguage(project)} · {project.category} · {project.year}</p>
@@ -134,9 +137,16 @@ export default function ProjectDetailPage({ slug }: Props) {
                                         href={img}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="relative block aspect-video overflow-hidden rounded-lg border border-line"
+                                        className="relative block aspect-video overflow-hidden rounded-2xl border border-white/15"
                                     >
-                                        <Image src={img} alt={`${project.title} screenshot ${i + 1}`} fill className="object-cover" unoptimized />
+                                        <Image
+                                            src={img}
+                                            alt={`${project.title} screenshot ${i + 1}`}
+                                            fill
+                                            sizes="(max-width: 640px) 100vw, 50vw"
+                                            className="object-cover"
+                                            unoptimized={!isPlainAscii(img)}
+                                        />
                                     </a>
                                 </li>
                             ))}
@@ -239,7 +249,7 @@ export default function ProjectDetailPage({ slug }: Props) {
                                 <li key={p.slug}>
                                     <Link
                                         href={`/projects/${p.slug}`}
-                                        className="grid h-full gap-1 rounded-md border border-line p-4 transition-colors hover:border-accent"
+                                        className="grid h-full gap-1 rounded-2xl border border-white/15 p-4 transition-colors hover:border-signal"
                                     >
                                         <span className="font-semibold">{p.title}</span>
                                         <span className="meta">{p.category} · {p.year}</span>
