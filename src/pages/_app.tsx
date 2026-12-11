@@ -35,8 +35,12 @@ export default function App({ Component, pageProps }: AppProps) {
                             </motion.div>
                         </AnimatePresence>
                     </Layout>
-                    <Analytics />
-                    <SpeedInsights />
+                    {process.env.NODE_ENV === "production" && (
+                        <>
+                            <Analytics />
+                            <SpeedInsights />
+                        </>
+                    )}
                 </div>
             </AppProviders>
         </MotionConfig>
