@@ -153,7 +153,6 @@ git checkout -b feature/your-change
 git diff
 ```
 
-Please do not include personal data, credentials, tokens, or production configuration in commits or issue reports.
 
 ## License
 
