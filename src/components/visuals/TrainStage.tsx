@@ -820,6 +820,22 @@ function Governor({ routeRef, cinemaRef }: { routeRef: MutableRefObject<string>;
     return null;
 }
 
+/** Renders a few frames behind the cover so shader compiles and texture uploads happen before the reveal. */
+function Settle({ active, onSettled }: { active: boolean; onSettled: () => void }) {
+    const frames = useRef(0);
+    const done = useRef(false);
+    useFrame((state) => {
+        if (!active || done.current) return;
+        state.invalidate();
+        frames.current++;
+        if (frames.current >= 3) {
+            done.current = true;
+            onSettled();
+        }
+    });
+    return null;
+}
+
 export default function TrainStage() {
     const router = useRouter();
     const routeRef = useRef(router.pathname);
@@ -837,6 +853,7 @@ export default function TrainStage() {
     const [trainReady, setTrainReady] = useState(false);
     const [timedOut, setTimedOut] = useState(false);
     const [stationSettled, setStationSettled] = useState(false);
+    const [warmed, setWarmed] = useState(false);
     const [calibrate, setCalibrate] = useState(false);
 
     useEffect(() => {
@@ -942,7 +959,8 @@ export default function TrainStage() {
         };
     }, []);
 
-    const shown = timedOut || (trainReady && stationSettled && (station === null || stationReady));
+    const loaded = trainReady && stationSettled && (station === null || stationReady);
+    const shown = timedOut || (loaded && warmed);
 
     useEffect(() => {
         stage.shown = shown;
@@ -1016,6 +1034,7 @@ export default function TrainStage() {
                             <Ready onReady={onTrainReady} />
                         </Suspense>
                     </Boundary>
+                    <Settle active={loaded} onSettled={() => setWarmed(true)} />
                     <Rig routeRef={routeRef} cinemaRef={cinemaRef} transitRef={transitRef} overlay={overlay} train={train} spots={spots} />
                     <Pacer routeRef={routeRef} cinemaRef={cinemaRef} />
                     <Governor routeRef={routeRef} cinemaRef={cinemaRef} />
