@@ -64,7 +64,10 @@ function mark(label: string) {
     console.info(`[TrainStage] ${label} at ${performance.now().toFixed(0)} ms`);
 }
 
-if (typeof window !== "undefined") useLoader.preload(GLTFLoader, MODEL_URL, setupLoader);
+if (typeof window !== "undefined") {
+    useLoader.preload(GLTFLoader, MODEL_URL, setupLoader);
+    if (STATION_ENABLED) useLoader.preload(GLTFLoader, STATION_URLS[0], setupLoader);
+}
 
 /** Minimum ms between renders; raised by the quality governor as a last resort. */
 const pace = { interval: 0 };
@@ -90,6 +93,9 @@ const doors = { open: 0, target: 0 };
 
 /** 0..1 envelope raised when the car docks, used to puff steam harder for a moment. */
 const vent = { burst: 0 };
+
+/** True once the scene is revealed; the car waits at its start until then. */
+const stage = { shown: false };
 
 function cycleZ(t: number, park: number, half: number): number | null {
     if (t < 12) {
@@ -300,6 +306,10 @@ function Mover({ train, cinemaRef, departRef, children }: MotionProps & { childr
     const hold = useRef(0);
 
     useFrame((_, rawDelta) => {
+        if (!stage.shown) {
+            if (group.current) group.current.visible = false;
+            return;
+        }
         const dt = Math.min(rawDelta, 0.05);
         const half = train.current.half;
         const park = NEAR_Z - half;
@@ -729,6 +739,7 @@ function Pacer({ routeRef, cinemaRef }: { routeRef: MutableRefObject<string>; ci
         window.addEventListener("train-depart", onTransition);
         window.addEventListener("train-arrive", onTransition);
         window.addEventListener("stage-route-change", onRoute);
+        window.addEventListener("stage-shown", onRoute);
         document.addEventListener("visibilitychange", onVisibility);
         wake(3500);
 
@@ -742,6 +753,7 @@ function Pacer({ routeRef, cinemaRef }: { routeRef: MutableRefObject<string>; ci
             window.removeEventListener("train-depart", onTransition);
             window.removeEventListener("train-arrive", onTransition);
             window.removeEventListener("stage-route-change", onRoute);
+            window.removeEventListener("stage-shown", onRoute);
             document.removeEventListener("visibilitychange", onVisibility);
         };
     }, [invalidate, routeRef, cinemaRef]);
@@ -824,6 +836,7 @@ export default function TrainStage() {
     const [stationReady, setStationReady] = useState(false);
     const [trainReady, setTrainReady] = useState(false);
     const [timedOut, setTimedOut] = useState(false);
+    const [stationSettled, setStationSettled] = useState(false);
     const [calibrate, setCalibrate] = useState(false);
 
     useEffect(() => {
@@ -841,6 +854,7 @@ export default function TrainStage() {
         const force = params.has("bigstation");
         if (!STATION_ENABLED && !params.has("station") && !force) {
             setStation(null);
+            setStationSettled(true);
             return;
         }
         (async () => {
@@ -863,14 +877,16 @@ export default function TrainStage() {
                 }
             }
             if (!off) setStation(null);
-        })();
+        })().finally(() => {
+            if (!off) setStationSettled(true);
+        });
         return () => {
             off = true;
         };
     }, []);
 
     useEffect(() => {
-        const id = window.setTimeout(() => setTimedOut(true), 8000);
+        const id = window.setTimeout(() => setTimedOut(true), 12000);
         return () => window.clearTimeout(id);
     }, []);
 
@@ -926,6 +942,13 @@ export default function TrainStage() {
         };
     }, []);
 
+    const shown = timedOut || (trainReady && stationSettled && (station === null || stationReady));
+
+    useEffect(() => {
+        stage.shown = shown;
+        if (shown) window.dispatchEvent(new Event("stage-shown"));
+    }, [shown]);
+
     if (!ready) return null;
 
     const shadows = false;
@@ -937,7 +960,6 @@ export default function TrainStage() {
         mark("train ready");
         setTrainReady(true);
     };
-    const shown = timedOut || trainReady;
     const moved = (child: ReactNode) => (
         <Mover train={train} routeRef={routeRef} cinemaRef={cinemaRef} departRef={departRef}>
             {child}
@@ -973,7 +995,7 @@ export default function TrainStage() {
                         </Suspense>
                     )}
                     {station && (
-                        <Boundary fallback={null}>
+                        <Boundary fallback={<Ready onReady={onStationReady} />}>
                             <Suspense fallback={null}>
                                 <StationModel url={station} />
                                 <Ready onReady={onStationReady} />
