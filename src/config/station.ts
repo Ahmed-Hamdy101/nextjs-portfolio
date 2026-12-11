@@ -2,7 +2,7 @@
 export const STATION_ENABLED = true;
 
 /** Prefer the optimized, bundled 3D station; retain the full model as a fallback. */
-export const STATION_URLS = ["/3d/station-environment.glb", "/3d/station-cinematic.glb"];
+export const STATION_URLS = ["/3d/station-environment.min.glb", "/3d/station-cinematic.glb"];
 /** Files larger than this are skipped (add ?bigstation to the page URL to force one for testing). */
 export const STATION_MAX_BYTES = 15 * 1024 * 1024;
 /** The model is auto-scaled so its longer side is this many units, then adjusted with `scale` below. */
