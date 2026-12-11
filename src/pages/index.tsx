@@ -30,6 +30,7 @@ const SECTIONS: readonly DotSection[] = [
     { id: "contact", label: "Contact" },
 ];
 
+
 const STATEMENT =
     "I build web products end to end: the interface, the API, the data and the servers they run on. I own a live booking platform and lead the security hardening and rebuild of a corporate platform.";
 
